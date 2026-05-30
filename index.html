@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EchoWorld // Civilization Simulation Platform</title>
+    <meta name="description" content="EchoWorld is a state-of-the-art dark futuristic civilization simulation platform where every actions ripple across crime, economy, stability, and happiness.">
+    <!-- Google Fonts: Orbitron for futuristic headers, Inter for premium crisp UI text -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Orbitron:wght@400;600;800;900&family=Syncopate:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Ambient Holographic Backdrop Particles -->
+    <canvas id="particles-canvas"></canvas>
+    
+    <!-- Neon Scanning Lines for Cyberpunk Retro-Futurism -->
+    <div class="scanlines"></div>
+    <div class="cyber-grid-overlay"></div>
+
+    <div class="app-container">
+        <!-- HEADER BLOCK -->
+        <header class="main-header glass-panel">
+            <div class="header-left">
+                <div class="logo-wrapper">
+                    <!-- High-fidelity custom SVG EchoWorld logo -->
+                    <svg class="brand-logo" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="logo-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#00f2fe" />
+                                <stop offset="50%" stop-color="#a18cd1" />
+                                <stop offset="100%" stop-color="#ff0844" />
+                            </linearGradient>
+                            <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+                                <feGaussianBlur stdDeviation="3" result="blur" />
+                                <feComposite in="SourceGraphic" in2="blur" operator="over" />
+                            </filter>
+                        </defs>
+                        <!-- Orbital rings -->
+                        <circle cx="50" cy="50" r="40" fill="none" stroke="url(#logo-grad)" stroke-width="1.5" stroke-dasharray="10 5" filter="url(#glow)">
+                            <animateTransform attributeName="transform" type="rotate" from="0 50 50" to="360 50 50" dur="20s" repeatCount="indefinite" />
+                        </circle>
+                        <circle cx="50" cy="50" r="28" fill="none" stroke="url(#logo-grad)" stroke-width="2" stroke-dasharray="25 8" filter="url(#glow)">
+                            <animateTransform attributeName="transform" type="rotate" from="360 50 50" to="0 50 50" dur="10s" repeatCount="indefinite" />
+                        </circle>
+                        <!-- Center Core -->
+                        <polygon points="50,38 60,56 40,56" fill="url(#logo-grad)" filter="url(#glow)">
+                            <animateTransform attributeName="transform" type="rotate" from="0 50 50" to="-360 50 50" dur="15s" repeatCount="indefinite" />
+                        </polygon>
+                        <circle cx="50" cy="50" r="4" fill="#ffffff" filter="url(#glow)" />
+                    </svg>
+                    <div class="brand-text">
+                        <h1 class="logo-title">ECHO<span>WORLD</span></h1>
+                        <p class="tagline">EVERY ACTION LEAVES AN ECHO</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ticker & Dashboard controls -->
+            <div class="header-right">
+                <div class="api-status-badge offline" id="api-status-btn" title="Click to configure Gemini AI Integration">
+                    <span class="api-dot"></span>
+                    <span class="api-lbl">AI OFFLINE</span>
+                </div>
+
+                <div class="system-status-indicator">
+                    <span class="status-dot pulsing"></span>
+                    <span class="status-label">SIMULATION ACTIVE</span>
+                </div>
+                
+                <div class="cycle-ticker">
+                    <span class="ticker-lbl">CHRONOS PROTOCOL:</span>
+                    <span class="ticker-val" id="cycle-display">CYCLE 00 // DAY 000</span>
+                </div>
+
+                <button id="view-timeline-btn" class="timeline-btn" title="View Civilization Memory Matrix">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="timeline-icon">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <polyline points="12 6 12 12 16 14"></polyline>
+                    </svg>
+                    <span>MEMORY MATRIX</span>
+                </button>
+
+                <div class="audio-control-deck">
+                    <button id="mute-btn" class="icon-btn" aria-label="Toggle Audio Feedback" title="Toggle Synthetic Audio Context">
+                        <!-- Speaker SVG -->
+                        <svg class="audio-icon on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                            <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                        </svg>
+                        <svg class="audio-icon off hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                            <line x1="23" y1="9" x2="17" y2="15"></line>
+                            <line x1="17" y1="9" x2="23" y2="15"></line>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- MAIN LAYOUT GRID -->
+        <main class="grid-layout">
+            
+            <!-- LEFT PANEL: WORLD DASHBOARD -->
+            <section class="dashboard-panel">
+                <div class="section-header">
+                    <h2 class="panel-title">CIVILIZATION TELEMETRY</h2>
+                    <span class="sub-indicator">// LIVE TELEMETRY DECK</span>
+                </div>
+
+                <div class="stats-grid">
+                    
+                    <!-- CRIME LEVEL CARD -->
+                    <div class="stat-card glass-panel" id="card-crime" data-stat="crime">
+                        <div class="stat-glow-effect crime-glow"></div>
+                        <div class="card-header">
+                            <div class="stat-meta">
+                                <span class="stat-name">CRIME LEVEL</span>
+                                <span class="stat-state" id="state-crime">STABLE</span>
+                            </div>
+                            <div class="stat-icon-box crime-accent">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                                    <line x1="12" y1="9" x2="12" y2="13"></line>
+                                    <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="stat-value-container">
+                                <span class="stat-value" id="val-crime">15%</span>
+                                <span class="stat-delta" id="delta-crime"></span>
+                            </div>
+                            <!-- Mini Sparkline Graph -->
+                            <div class="sparkline-wrapper">
+                                <canvas class="sparkline-canvas" id="spark-crime"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ECONOMY CARD -->
+                    <div class="stat-card glass-panel" id="card-economy" data-stat="economy">
+                        <div class="stat-glow-effect economy-glow"></div>
+                        <div class="card-header">
+                            <div class="stat-meta">
+                                <span class="stat-name">ECONOMY INDEX</span>
+                                <span class="stat-state" id="state-economy">NOMINAL</span>
+                            </div>
+                            <div class="stat-icon-box economy-accent">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <line x1="12" y1="1" x2="12" y2="23"></line>
+                                    <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="stat-value-container">
+                                <span class="stat-value" id="val-economy">55%</span>
+                                <span class="stat-delta" id="delta-economy"></span>
+                            </div>
+                            <div class="sparkline-wrapper">
+                                <canvas class="sparkline-canvas" id="spark-economy"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- POLITICAL STABILITY CARD -->
+                    <div class="stat-card glass-panel" id="card-stability" data-stat="stability">
+                        <div class="stat-glow-effect stability-glow"></div>
+                        <div class="card-header">
+                            <div class="stat-meta">
+                                <span class="stat-name">POLITICAL STABILITY</span>
+                                <span class="stat-state" id="state-stability">SECURE</span>
+                            </div>
+                            <div class="stat-icon-box stability-accent">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="stat-value-container">
+                                <span class="stat-value" id="val-stability">70%</span>
+                                <span class="stat-delta" id="delta-stability"></span>
+                            </div>
+                            <div class="sparkline-wrapper">
+                                <canvas class="sparkline-canvas" id="spark-stability"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- CITIZEN HAPPINESS CARD -->
+                    <div class="stat-card glass-panel" id="card-happiness" data-stat="happiness">
+                        <div class="stat-glow-effect happiness-glow"></div>
+                        <div class="card-header">
+                            <div class="stat-meta">
+                                <span class="stat-name">CITIZEN HAPPINESS</span>
+                                <span class="stat-state" id="state-happiness">SATISFIED</span>
+                            </div>
+                            <div class="stat-icon-box happiness-accent">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="stat-value-container">
+                                <span class="stat-value" id="val-happiness">65%</span>
+                                <span class="stat-delta" id="delta-happiness"></span>
+                            </div>
+                            <div class="sparkline-wrapper">
+                                <canvas class="sparkline-canvas" id="spark-happiness"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- POPULATION TRUST CARD -->
+                    <div class="stat-card glass-panel" id="card-trust" data-stat="trust">
+                        <div class="stat-glow-effect trust-glow"></div>
+                        <div class="card-header">
+                            <div class="stat-meta">
+                                <span class="stat-name">POPULATION TRUST</span>
+                                <span class="stat-state" id="state-trust">FAVORABLE</span>
+                            </div>
+                            <div class="stat-icon-box trust-accent">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                                    <circle cx="9" cy="7" r="4"></circle>
+                                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                                    <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="stat-value-container">
+                                <span class="stat-value" id="val-trust">60%</span>
+                                <span class="stat-delta" id="delta-trust"></span>
+                            </div>
+                            <div class="sparkline-wrapper">
+                                <canvas class="sparkline-canvas" id="spark-trust"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- CIVILIZATION SYSTEM DIAGNOSTICS & SYSTEM STATUS INDEX -->
+                    <div class="system-diagnostics-panel glass-panel">
+                        <div class="diag-header">
+                            <span class="diag-title">// COGNITIVE SYSTEM DIAGNOSTICS</span>
+                            <span class="diag-status-badge alert-green" id="global-system-badge">NOMINAL</span>
+                        </div>
+                        
+                        <div class="diag-body">
+                            <!-- Circular Health Gauge -->
+                            <div class="health-gauge-container">
+                                <div class="circular-progress">
+                                    <svg viewBox="0 0 100 100">
+                                        <circle cx="50" cy="50" r="40" class="gauge-bg" />
+                                        <circle cx="50" cy="50" r="40" class="gauge-fill" id="health-gauge-fill" />
+                                    </svg>
+                                    <div class="gauge-value-box">
+                                        <span class="gauge-num" id="health-gauge-val">68%</span>
+                                        <span class="gauge-label">SYS HEALTH</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- AI Generated Action Insights -->
+                            <div class="ai-insights-block">
+                                <span class="insights-title">AI INTEL INSIGHTS</span>
+                                <ul class="insights-list" id="ai-insights-container">
+                                    <li>System logs nominal. Initializing diagnostic vectors...</li>
+                                    <li>Recommendation: Monitor stability margins in quadrant-7.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- PRESET SCENARIO TRIGGER DECK -->
+                <div class="preset-section glass-panel">
+                    <div class="preset-header">
+                        <svg class="preset-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+                            <polyline points="2 17 12 22 22 17"></polyline>
+                            <polyline points="2 12 12 17 22 12"></polyline>
+                        </svg>
+                        <span>INITIALIZE WORLD SCENARIOS</span>
+                    </div>
+                    <div class="presets-row">
+                        <button class="preset-btn" id="preset-reset" data-sound="click">RESET ORIGINAL</button>
+                        <button class="preset-btn" id="preset-utopia" data-sound="click">UTOPIAN REALM</button>
+                        <button class="preset-btn" id="preset-anarchy" data-sound="click">CHAOTIC ANARCHY</button>
+                        <button class="preset-btn" id="preset-collapse" data-sound="click">DEPRESSION COLD</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- CENTER PANEL: HOLOGRAPHIC CORE -->
+            <section class="hologram-panel glass-panel">
+                <div class="hologram-header">
+                    <div class="terminal-tag">SYS.CORE // ORBITAL_PROJ_V4.2</div>
+                    <div class="middle-tab-selector">
+                        <button id="tab-orbital" class="mid-tab-btn active">3D CORE</button>
+                        <button id="tab-factions" class="mid-tab-btn">RELATIONSHIP GRAPH</button>
+                    </div>
+                    <div class="diag-ping"><span class="ping-wave"></span>ONLINE</div>
+                </div>
+
+                <div class="hologram-display-area">
+                    <!-- Tab 1: Rotating 3D wireframe network visualization -->
+                    <div id="orbital-container" class="mid-view-section">
+                        <canvas id="hologram-canvas"></canvas>
+                        <div class="hologram-axis horizontal"></div>
+                        <div class="hologram-axis vertical"></div>
+                    </div>
+                    
+                    <!-- Tab 2: Faction Relationship SVG Network Graph -->
+                    <div id="factions-container" class="mid-view-section hidden">
+                        <div class="factions-display-area">
+                            <svg id="relationship-svg" viewBox="0 0 400 400">
+                                <defs>
+                                    <filter id="glow-filter" x="-30%" y="-30%" width="160%" height="160%">
+                                        <feGaussianBlur stdDeviation="4" result="blur" />
+                                        <feMerge>
+                                            <feMergeNode in="blur" />
+                                            <feMergeNode in="SourceGraphic" />
+                                        </feMerge>
+                                    </filter>
+                                </defs>
+                                
+                                <!-- Connection Lines drawn dynamically -->
+                                <g id="svg-connections"></g>
+                                
+                                <!-- Faction Circle Nodes drawn dynamically -->
+                                <g id="svg-nodes"></g>
+                            </svg>
+                            
+                            <!-- Mini legend overlay -->
+                            <div class="graph-legend">
+                                <span class="legend-item"><span class="legend-dot green"></span>TRUST / COOPERATIVE</span>
+                                <span class="legend-item"><span class="legend-dot red"></span>HOSTILE / ALERT</span>
+                                <span class="legend-item"><span class="legend-dot muted"></span>NEUTRAL</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="hologram-readout">
+                        <div class="readout-row"><span class="readout-label">INTEGRITY //</span> <span id="readout-integrity" class="readout-val">94.82%</span></div>
+                        <div class="readout-row"><span class="readout-label">COGNITION //</span> <span id="readout-cognition" class="readout-val">NOMINAL</span></div>
+                        <div class="readout-row"><span class="readout-label">POP. INDEX //</span> <span class="readout-val">8,421,090</span></div>
+                    </div>
+                    
+                    <!-- Decorative high tech grid corners -->
+                    <div class="corner-decorator top-left"></div>
+                    <div class="corner-decorator top-right"></div>
+                    <div class="corner-decorator bottom-left"></div>
+                    <div class="corner-decorator bottom-right"></div>
+                </div>
+
+                <div class="hologram-footer">
+                    <div class="ticker-box">
+                        <div class="ticker-wrap">
+                            <span class="ticker-message">SYSTEM ALERT: Monitor economic indices closely. Sub-level ripples detected in sector-9. Outer colony stability rising. </span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- RIGHT PANEL: COMMAND DECK & LOGS -->
+            <section class="control-panel">
+                
+                <!-- ACTION SIMULATOR -->
+                <div class="simulator-card glass-panel">
+                    <div class="section-header border-bottom">
+                        <h2 class="panel-title">ACTION SIMULATOR</h2>
+                        <span class="sub-indicator">// COGNITIVE DIRECTIVE INTERFACE</span>
+                    </div>
+
+                    <div class="simulator-body">
+                        <div class="input-glow-wrapper">
+                            <textarea id="action-input" class="cyber-textarea" placeholder="Input civilization directive (e.g. Burn Shop, Rob Bank, Donate Food, Start Business, Enforce Curfew...)" rows="3" autocomplete="off" spellcheck="false"></textarea>
+                            <div class="textarea-glow"></div>
+                            <span class="input-indicator">&gt;</span>
+                            <span class="terminal-char-count" id="char-counter">0/120</span>
+                        </div>
+
+                        <!-- Scale multiplier slider to make UI feel highly interactive -->
+                        <div class="slider-container">
+                            <div class="slider-header">
+                                <span class="slider-lbl">DIRECTIVE REACH SCALE</span>
+                                <span class="slider-val" id="scale-value">LOCAL DISTRICT (x1.0)</span>
+                            </div>
+                            <input type="range" id="scale-slider" min="1" max="3" step="1" value="1" class="cyber-slider">
+                            <div class="slider-ticks">
+                                <span class="tick active" data-val="1">DISTRICT</span>
+                                <span class="tick" data-val="2">METROPOLIS</span>
+                                <span class="tick" data-val="3">GLOBAL</span>
+                            </div>
+                        </div>
+
+                        <!-- Suggestion chips (required exact actions + extra fun actions) -->
+                        <div class="suggestions-deck">
+                            <span class="deck-title">QUICK DIRECTIVES:</span>
+                            <div class="chips-container">
+                                <button class="suggestion-chip" data-action="Burn Shop">Burn Shop</button>
+                                <button class="suggestion-chip" data-action="Donate Food">Donate Food</button>
+                                <button class="suggestion-chip" data-action="Rob Bank">Rob Bank</button>
+                                <button class="suggestion-chip" data-action="Start Business">Start Business</button>
+                                <button class="suggestion-chip" data-action="Kill Mayor">Kill Mayor</button>
+                                <button class="suggestion-chip" data-action="Hold Festival">Hold Festival</button>
+                                <button class="suggestion-chip" data-action="Enforce Curfew">Enforce Curfew</button>
+                            </div>
+                        </div>
+
+                        <button id="execute-btn" class="execute-btn" data-sound="execute">
+                            <span class="btn-border"></span>
+                            <span class="btn-ripple"></span>
+                            <span class="btn-text">EXECUTE DIRECTIVE</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- CONSEQUENCE FORECAST PANEL -->
+                <div id="consequence-panel" class="consequence-card glass-panel hidden">
+                    <div class="section-header border-bottom">
+                        <h2 class="panel-title">AI CONSEQUENCE FORECAST</h2>
+                        <span class="sub-indicator">// QUANTUM RIPPLE PROJECTOR</span>
+                    </div>
+                    <div class="consequence-body">
+                        <div class="narrative-quote" id="forecast-story">"Waiting for directive execution ripples..."</div>
+                        
+                        <div class="forecast-grid">
+                            <div class="forecast-col">
+                                <span class="forecast-title">IMMEDIATE RIPPLES</span>
+                                <ul class="forecast-list" id="forecast-immediate">
+                                    <!-- Populated dynamically -->
+                                </ul>
+                            </div>
+                            <div class="forecast-col">
+                                <span class="forecast-title">LONG-TERM EFFECTS</span>
+                                <ul class="forecast-list" id="forecast-longterm">
+                                    <!-- Populated dynamically -->
+                                </ul>
+                             </div>
+                        </div>
+                        
+                        <!-- VISUAL CAUSAL CHAIN PATHWAY -->
+                        <div class="causal-chain-section">
+                            <span class="causal-section-title">// EXPLAINABLE CAUSAL PATHWAY</span>
+                            <div class="causal-chains-wrapper" id="causal-chains-container">
+                                <!-- Populated dynamically via JS -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- NEWSPAPER-STYLE AI NEWS NETWORK PANEL -->
+                <div id="news-panel" class="news-newspaper-card glass-panel hidden">
+                    <div class="newspaper-header">
+                        <div class="newspaper-masthead">THE ECHOWORLD CHRONICLE</div>
+                        <div class="newspaper-meta-bar">
+                            <span class="news-edition">VOL. 88 // SECURITY LEVEL ALPHA</span>
+                            <button id="toggle-news-archive-btn" class="archive-toggle-btn">VIEW ARCHIVE</button>
+                        </div>
+                    </div>
+                    <div class="newspaper-content">
+                        <!-- Latest dispatch view -->
+                        <div id="news-latest-view" class="news-view-section">
+                            <div class="breaking-badge">BREAKING NEWS</div>
+                            <h3 class="news-headline" id="news-headline">LOCAL DISTRICT TRANQUIL // NO CRITICAL THREATS</h3>
+                            <div class="news-divider"></div>
+                            <p class="news-article" id="news-summary">
+                                Civilization logs are currently nominal. Directives submitted to the simulator will broadcast dynamic breaking agency dispatches across the colony sub-outpost nets.
+                            </p>
+                        </div>
+                        
+                        <!-- Archive dispatches tree scroller -->
+                        <div id="news-archive-view" class="news-view-section hidden">
+                            <div class="news-archive-scroller" id="news-archive-container">
+                                <!-- Populated dynamically via JS -->
+                                <div class="news-empty-archive">No archived transmissions. Submit directives to log historical bulletins.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- EVENT FEED (LOGS) -->
+                <div class="event-feed-card glass-panel">
+                    <div class="feed-header">
+                        <div class="panel-title">SYSTEM EVENT LOG</div>
+                        <div class="feed-controls">
+                            <span class="lbl-log-count" id="log-count">0 EVENTS</span>
+                            <button id="clear-feed-btn" class="text-btn">CLEAR</button>
+                        </div>
+                    </div>
+                    
+                    <div class="feed-terminal-container">
+                        <div class="feed-scrollbox" id="feed-container">
+                            <!-- Populated dynamically via JS -->
+                            <div class="feed-empty-state">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                    <line x1="22" y1="12" x2="2" y2="12"></line>
+                                    <path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"></path>
+                                    <polyline points="10 10 12 12 14 10"></polyline>
+                                </svg>
+                                <p>NO ACTIVE RIPPLES YET</p>
+                                <span>Input a directive above to release an echo into the civilization simulation structure.</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </section>
+
+        </main>
+        
+        <!-- FOOTER BRAND DECK -->
+        <footer class="main-footer glass-panel">
+            <span class="footer-copy">© 2026 ECHOWORLD SYSTEMS INC. ALL RIGHTS RESERVED.</span>
+            <span class="footer-crypto">MD5_HASH: F1.9E.44.D1.0E.CC.33.FF.8E</span>
+            <span class="footer-status">SYSTEM PROTOCOL 100% OPERATIONAL // SECURITY LEVEL: ALPHA</span>
+        </footer>
+    </div>
+
+    <!-- FUTURISTIC MEMORY TIMELINE PAGE/OVERLAY -->
+    <div id="timeline-page" class="timeline-overlay hidden">
+        <div class="timeline-container glass-panel">
+            <div class="timeline-header">
+                <div class="brand-text">
+                    <h2 class="timeline-title">CIVILIZATION MEMORY MATRIX</h2>
+                    <p class="timeline-sub">// SECURE HISTORICAL CHRONOLOGY LOGS</p>
+                </div>
+                <div class="timeline-controls">
+                    <button id="clear-timeline-btn" class="danger-btn">PURGE MEMORY CACHE</button>
+                    <button id="close-timeline-btn" class="close-timeline-btn">RETURN TO SIMULATION</button>
+                </div>
+            </div>
+            
+            <div class="timeline-body">
+                <div class="timeline-tree-scroller">
+                    <div class="timeline-history-tree" id="timeline-tree">
+                        <!-- Populated dynamically via JS -->
+                        <div class="timeline-empty-state">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <polyline points="12 6 12 12 16 14"></polyline>
+                            </svg>
+                            <p>MEMORY CACHE EMPTY</p>
+                            <span>No historical echoes have been logged. Execute directives to form civilization memories.</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Gemini API Key configuration modal -->
+    <div id="api-modal" class="modal-overlay hidden">
+        <div class="modal-content glass-panel">
+            <div class="modal-header">
+                <h3 class="modal-title">GEMINI AI INTEGRATION CORE</h3>
+                <button id="close-modal-btn" class="close-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p class="modal-desc">Connect the live Google Gemini API matrix to dynamically forecast dramatic, semantic civilization consequences for any action directive.</p>
+                <div class="form-group">
+                    <label for="api-key-input">GEMINI API KEY</label>
+                    <div class="password-wrapper">
+                        <input type="password" id="api-key-input" placeholder="Paste your AIzaSy... API key here" autocomplete="off">
+                        <button id="toggle-key-visibility" class="visibility-btn" title="Toggle Visibility">👁️</button>
+                    </div>
+                    <span class="input-hint">Saved securely in your browser's localStorage and never transmitted elsewhere.</span>
+                </div>
+                <div class="form-group">
+                    <label for="api-model-select">AI MODEL MATRIX</label>
+                    <select id="api-model-select" class="cyber-select">
+                        <option value="gemini-1.5-flash">Gemini 1.5 Flash (Fast // Recommended)</option>
+                        <option value="gemini-2.5-flash">Gemini 2.5 Flash (High-Speed Advanced)</option>
+                        <option value="gemini-1.5-pro">Gemini 1.5 Pro (Deep Cinematic Narratives)</option>
+                    </select>
+                </div>
+                <button id="save-api-btn" class="save-btn">INITIALIZE AI INSTINCTS</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN SIMULATION SCRIPTS -->
+    <script src="app.js"></script>
+</body>
+</html>
